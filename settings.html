@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #7bea9e;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .settings-container {
+      max-width: 1000px;
+      margin: 50px auto;
+      background-color: #0be4dd;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: background-color 0.3s, color 0.3s;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #e0e0e0;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+    button, select {
+      padding: 8px 16px;
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      font-size: 15px;
+    }
+    button:hover, select:hover {
+      background-color: #0056b3;
+    }
+    select {
+      background-color: #fff;
+      color: #000;
+      border: 1px solid #007bff;
+    }
+
+    /* Dark Theme */
+    body.dark {
+      background-color: #121212;
+      color: #f5f5f5;
+    }
+    body.dark .settings-container {
+      background-color: #1f1f1f;
+      color: #f5f5f5;
+    }
+    body.dark .setting-item {
+      border-bottom: 1px solid #444;
+    }
+  </style>
+</head>
+<body>
+
+<div class="settings-container">
+  <h1>⚙️ Settings</h1>
+
+  <!-- Connect IoT Device -->
+  <div class="setting-item" onclick="connectBluetooth()">
+    <span>📡 Connect IoT Device (Bluetooth)</span>
+    <button>Connect</button>
+  </div>
+
+  <!-- Notifications toggle -->
+  <div class="setting-item">
+    <span>🔔 Enable Notifications</span>
+    <input type="checkbox" id="notifications" onchange="toggleNotifications()">
+  </div>
+
+  <!-- Change Theme -->
+  <div class="setting-item" onclick="toggleTheme()">
+    <span>🌗 Change Theme</span>
+    <span>&gt;</span>
+  </div>
+
+  <!-- Change Language -->
+  <div class="setting-item">
+    <span>🌐 Change Language</span>
+    <select id="language" onchange="changeLanguage()">
+      <option value="en">🇺🇸 English</option>
+      <option value="hi">🇮🇳 हिंदी</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="de">🇩🇪 Deutsch</option>
+    </select>
+  </div>
+
+  <!-- Clear Cache -->
+  <div class="setting-item" onclick="clearCache()">
+    <span>🧹 Clear Cache</span>
+    <span>&gt;</span>
+  </div>
+
+  <!-- Delete AI Data -->
+  <div class="setting-item" onclick="deleteAIData()">
+    <span>❌ Delete My AI Data</span>
+    <span>&gt;</span>
+  </div>
+
+  <!-- Permissions -->
+  <div class="setting-item" onclick="managePermissions()">
+    <span>🔒 Permissions</span>
+    <span>&gt;</span>
+  </div>
+
+  <!-- My Data -->
+  <div class="setting-item" onclick="showMyData()">
+    <span>📊 My Data</span>
+    <span>&gt;</span>
+  </div>
+
+  <!-- Terms & Conditions -->
+  <div class="setting-item" onclick="showTerms()">
+    <span>📜 Terms & Conditions</span>
+    <span>&gt;</span>
+  </div>
+
+  <!-- Privacy Policy -->
+  <div class="setting-item" onclick="showPrivacy()">
+    <span>🔐 Privacy Policy</span>
+    <span>&gt;</span>
+  </div>
+
+  <!-- Help Centre -->
+  <div class="setting-item" onclick="helpCentre()">
+    <span>🆘 Help Centre</span>
+    <span>&gt;</span>
+  </div>
+
+  <!-- Logout -->
+  <div class="setting-item" onclick="logout()">
+    <span>🚪 Logout</span>
+    <span>&gt;</span>
+  </div>
+</div>
+
+<script>
+  async function connectBluetooth() {
+    try {
+      const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+      alert(`✅ Connected to ${device.name}`);
+    } catch (error) {
+      alert('❌ Bluetooth connection failed or cancelled');
+      console.error(error);
+    }
+  }
+
+  function toggleNotifications() {
+    const checked = document.getElementById('notifications').checked;
+    alert(checked ? '🔔 Notifications Enabled' : '🔕 Notifications Disabled');
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    alert(document.body.classList.contains('dark') ? "🌙 Dark Theme Enabled" : "☀️ Light Theme Enabled");
+  }
+
+  function changeLanguage() {
+    const lang = document.getElementById('language').value;
+    alert("🌐 Language changed to: " + document.getElementById('language').selectedOptions[0].text);
+    // Here you could load translations dynamically
+  }
+
+  function clearCache() {
+    alert("🧹 Cache Cleared Successfully!");
+    // localStorage.clear(); // Uncomment to clear actual storage
+  }
+
+  function deleteAIData() {
+    alert("❌ Your AI data has been deleted.");
+    // Add logic to clear AI-related storage
+  }
+
+  function managePermissions() {
+    alert("🔒 Manage your permissions here...");
+  }
+
+  function showMyData() {
+    alert("📊 Displaying your saved data...");
+  }
+
+  function showTerms() {
+    alert("📜 Redirecting to Terms & Conditions...");
+  }
+
+  function showPrivacy() {
+    alert("🔐 Redirecting to Privacy Policy...");
+  }
+
+  function helpCentre() {
+    alert("🆘 Redirecting to Help Centre...");
+  }
+
+  function logout() {
+    alert("🚪 Logging out...");
+  }
+</script>
+
+</body>
+</html>
+

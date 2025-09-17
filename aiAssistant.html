@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Assistant</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #636262, #636262);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+
+    .assistant-container {
+      max-width: 1200px;
+      width: 100%;
+      background: #121212;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #4cafef;
+      font-size: 26px;
+    }
+
+    #chat-box {
+      height: 350px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: 10px;
+      background-color: #1e1e1e;
+      margin-bottom: 15px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+    }
+
+    .msg {
+      margin: 8px 0;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .msg.user {
+      justify-content: flex-end;
+    }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 12px;
+      max-width: 70%;
+      line-height: 1.4;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .user .bubble {
+      background: #4cafef;
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+
+    .ai .bubble {
+      background: #2c2c2c;
+      color: #f0f0f0;
+      border-bottom-left-radius: 2px;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .input-area {
+      display: flex;
+      margin-top: auto;
+    }
+
+    input[type="text"] {
+      width: 80%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      background: #2c2c2c;
+      color: #fff;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #4cafef;
+      color: white;
+      cursor: pointer;
+      margin-left: 6px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #2e8dd6;
+    }
+
+    #sos-btn {
+      margin-top: 15px;
+      width: 100%;
+      font-size: 18px;
+      font-weight: bold;
+      background: #ff3b3b;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(255,0,0,0.7);
+    }
+
+    #sos-btn:hover {
+      background: #d62828;
+      box-shadow: 0 0 20px rgba(255,0,0,0.9);
+    }
+  </style>
+</head>
+<body>
+
+<div class="assistant-container">
+  <h2>🤖 AI Assistant</h2>
+  <div id="chat-box"></div>
+  <div class="input-area">
+    <input type="text" id="user-input" placeholder="💬 Ask me anything...">
+    <button onclick="sendMessage()">Send ➤</button>
+  </div>
+  <button id="sos-btn" onclick="triggerSOS()">🚨 Emergency SOS</button>
+</div>
+
+<script>
+  async function sendMessage() {
+    const userInput = document.getElementById('user-input').value.trim();
+    if (!userInput) return;
+
+    const chatBox = document.getElementById('chat-box');
+
+    // User message
+    chatBox.innerHTML += `<div class="msg user"><div class="bubble">🧑‍💻 ${userInput}</div></div>`;
+
+    // AI Response
+    const aiResponse = await getAIResponse(userInput);
+    setTimeout(() => {
+      chatBox.innerHTML += `<div class="msg ai"><div class="bubble">🤖 ${aiResponse}</div></div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }, 600);
+
+    document.getElementById('user-input').value = '';
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  async function getAIResponse(query) {
+    query = query.toLowerCase();
+
+    if(query.includes("fever")) return "🌡️ Please monitor your temperature. Drink fluids and rest. If it persists, consult a doctor.";
+    if(query.includes("cough")) return "🤧 Try warm fluids, steam inhalation, and rest. If severe, see a doctor.";
+    if(query.includes("bp")) return "🩺 Blood pressure levels vary. Please ensure proper diet and hydration.";
+    if(query.includes("hi") || query.includes("hello")) return "👋 Hello! I’m your AI assistant. How can I help today?";
+    
+    return "🔎 I found some general knowledge: try checking reliable medical sources or consult your doctor for detailed advice.";
+  }
+
+  function triggerSOS() {
+    const sosContact = prompt("📞 Enter your SOS contact number:");
+    if(sosContact) {
+      alert(`🚨 Calling SOS contact: ${sosContact}...`);
+      window.location.href = `tel:${sosContact}`;
+    } else {
+      alert("❗ SOS contact not provided!");
+    }
+  }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Life Care - Login & Sign Up</title>
+  <style>
+    :root{--blue:#0077b6;--green:#38b000;--card-bg:#ffffff;}
+    *{box-sizing:border-box;}
+    body{margin:0;font-family:Arial,sans-serif; background: linear-gradient(135deg,var(--blue),var(--green)); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;}
+    .container{width:420px; max-width:100%; background:var(--card-bg); border-radius:12px; padding:24px; box-shadow:0 8px 30px rgba(0,0,0,0.15);}
+    h2{text-align:center;color:var(--blue);margin:0 0 18px 0;}
+    .tabs{display:flex; gap:10px; margin-bottom:18px;}
+    .tabs button{flex:1;padding:10px 8px;border:none;border-radius:8px;background:#e6f2fb;cursor:pointer;font-weight:600;}
+    .tabs button.active{background:var(--blue); color:#fff;}
+    form{display:none; flex-direction:column;}
+    form.active{display:flex;}
+    label{font-size:13px;margin:8px 0 6px;font-weight:600;color:#333;}
+    input, select{padding:10px 12px;border-radius:8px;border:1px solid #ccc;font-size:14px;outline:none;}
+    input:focus, select:focus{ box-shadow:0 0 0 3px rgba(33,150,243,0.12); border-color:#2196F3;}
+    .submit{margin-top:12px;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:15px;}
+    .submit:hover{background:#005fa3;}
+    .small{font-size:13px;color:#666;margin-top:6px;text-align:center;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Life Care</h2>
+
+    <div class="tabs">
+      <button id="tabLogin" class="active">Login</button>
+      <button id="tabSignup">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="active">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" placeholder="you@example.com" required>
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" placeholder="Password" required>
+      <button class="submit" type="submit">Login</button>
+      <div class="small">If you don't have an account, go to <strong>Sign Up</strong>.</div>
+    </form>
+
+    <!-- SIGNUP FORM -->
+    <form id="signupForm">
+      <label for="name">Full Name</label>
+      <input id="name" type="text" placeholder="Your full name" required>
+      <label for="age">Age</label>
+      <input id="age" type="number" placeholder="e.g. 25" min="0" required>
+      <label for="bloodGroup">Blood Group</label>
+      <input id="bloodGroup" type="text" placeholder="e.g. A+, O-" required>
+      <label for="address">Address</label>
+      <input id="address" type="text" placeholder="Your address" required>
+      <label for="language">Preferred Language</label>
+      <select id="language" required>
+        <option value="">Select language</option>
+        <option>English</option>
+        <option>Hindi</option>
+        <option>Tamil</option>
+        <option>Telugu</option>
+        <option>Bengali</option>
+        <option>Gujarati</option>
+        <option>Marathi</option>
+        <option>Malayalam</option>
+        <option>Punjabi</option>
+        <option>Kannada</option>
+        <option>Urdu</option>
+        <option>Oriya</option>
+        <option>Assamese</option>
+      </select>
+      <label for="gender">Gender</label>
+      <select id="gender" required>
+        <option value="">Select gender</option>
+        <option>Female</option>
+        <option>Male</option>
+        <option>Other</option>
+      </select>
+      <label for="contact">Contact Number</label>
+      <input id="contact" type="tel" placeholder="+91 98xxxx" required>
+      <label for="sosContact">SOS Contact Number</label>
+      <input id="sosContact" type="tel" placeholder="+91 98xxxx" required>
+      <label for="signupEmail">Email</label>
+      <input id="signupEmail" type="email" placeholder="you@example.com" required>
+      <label for="signupPassword">Password</label>
+      <input id="signupPassword" type="password" placeholder="Create a password" required>
+      <button class="submit" type="submit">Sign Up & Go to Dashboard</button>
+    </form>
+  </div>
+
+  <script>
+    // Tab toggling
+    const tabLogin = document.getElementById('tabLogin');
+    const tabSignup = document.getElementById('tabSignup');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+
+    tabLogin.addEventListener('click', () => {
+      tabLogin.classList.add('active');
+      tabSignup.classList.remove('active');
+      loginForm.classList.add('active');
+      signupForm.classList.remove('active');
+    });
+
+    tabSignup.addEventListener('click', () => {
+      tabSignup.classList.add('active');
+      tabLogin.classList.remove('active');
+      signupForm.classList.add('active');
+      loginForm.classList.remove('active');
+    });
+
+    const STORAGE_KEY = 'lc_user';
+
+    // SIGN UP
+    signupForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const user = {
+        name: document.getElementById('name').value.trim(),
+        age: document.getElementById('age').value.trim(),
+        bloodGroup: document.getElementById('bloodGroup').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        language: document.getElementById('language').value,
+        gender: document.getElementById('gender').value,
+        contact: document.getElementById('contact').value.trim(),
+        sosContact: document.getElementById('sosContact').value.trim(),
+        email: document.getElementById('signupEmail').value.trim().toLowerCase(),
+        password: document.getElementById('signupPassword').value
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+      window.location.href = 'dashboard.html';
+    });
+
+    // LOGIN
+    loginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if(!stored){ alert('No account found. Please sign up first.'); return; }
+      const user = JSON.parse(stored);
+      if(user.email===email && user.password===password){
+        window.location.href = 'dashboard.html';
+      } else {
+        alert('Invalid email or password.');
+      }
+    });
+  </script>
+</body>
+</html>

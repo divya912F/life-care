@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Past Reports - Patient History</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --sky: #87CEEB;      /* sky blue */
+      --green: #90EE90;    /* light green */
+      --darkGreen: #16A34A;
+      --bg: #f6fbff;
+      --card: #ffffff;
+      --muted: #55606a;
+      --radius: 12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      /* background updated here 👇 */
+      background: linear-gradient(135deg, var(--sky) 0%, var(--green) 100%);
+      color:#0b1720;
+      padding:20px;
+      min-height:100vh;
+    }
+
+    .wrap{max-width:980px;margin:0 auto}
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .title {
+      display:flex;flex-direction:column;
+    }
+    .title h1{margin:0;font-size:20px}
+    .title p{margin:0;color:var(--muted);font-size:13px}
+    .patient {
+      text-align:right;
+      font-size:14px;
+      color:#0b1720;
+    }
+    .patient small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:0 8px 30px rgba(2,6,23,0.06);
+    }
+
+    /* table */
+    .table-wrap{margin-top:12px}
+    table{width:100%;border-collapse:collapse}
+    thead th{
+      text-align:left;padding:12px 10px;
+      background: linear-gradient(90deg,var(--sky), #d1efff);
+      color:#042a38;font-weight:700;border-radius:8px;
+    }
+    tbody tr{
+      background:linear-gradient(90deg, rgba(135,206,235,0.06), transparent);
+      border:1px solid rgba(135,206,235,0.12);
+      border-radius:10px;
+      transition:transform .12s ease, box-shadow .12s ease;
+      cursor:pointer;
+    }
+    tbody tr:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(2,6,23,0.06)}
+    td{padding:12px 10px;vertical-align:middle;border-bottom:1px solid rgba(10,20,30,0.03)}
+
+    /* status pill */
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;color:#fff}
+    .ok{background:linear-gradient(180deg,var(--darkGreen), #0e6a33)}
+    .alert{background:linear-gradient(180deg,var(--sky), #5fb6e6); color:#033248}
+
+    /* empty */
+    .empty{padding:34px;text-align:center;color:var(--muted);font-size:16px;border-radius:8px;background:linear-gradient(180deg,#ffffff,#f7feff);}
+
+    /* modal */
+    .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(3,6,23,0.45);align-items:center;justify-content:center;padding:18px;z-index:60}
+    .modal{background:#fff;border-radius:12px;padding:18px;max-width:720px;width:100%;box-shadow:0 12px 40px rgba(2,6,23,0.4)}
+    .modal h3{margin:0 0 8px 0;color:#042a38}
+    .kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed rgba(10,20,30,0.05)}
+    .kv:last-child{border-bottom:none}
+    .pres-list{margin:8px 0 0 18px}
+
+    .controls{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+    .controls input{padding:10px;border-radius:10px;border:1px solid rgba(2,6,23,0.06);width:280px}
+    .controls button{padding:10px 14px;border-radius:10px;border:none;background:var(--darkGreen);color:#fff;font-weight:700;cursor:pointer}
+
+    @media (max-width:720px){
+      .patient{display:none}
+      .controls{flex-direction:column;align-items:flex-start}
+      .modal{padding:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Past Reports</h1>
+        <p>View previous health reports (blood pressure, pulse, heartbeat, temperature).</p>
+      </div>
+
+      <div class="patient">
+        <strong id="patientName">Patient: —</strong>
+        <small id="patientMeta">No records</small>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <input id="search" placeholder="Search by date / event / medicine (optional)" />
+        <button id="refreshBtn">Refresh</button>
+      </div>
+
+      <div class="table-wrap" id="tableContainer"></div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 id="modalTitle">Report details</h3>
+        <button id="closeModal" style="background:transparent;border:none;font-weight:800;font-size:18px;cursor:pointer;color:#c0392b">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /* Sample patient + reports (unchanged from last code) */
+    const patient = { id:"P-1001", name:"Gaurika Dogra", dob:"2006-01-10" };
+    const reports = [
+      { id:101, date:"2025-09-01", event:"Routine check", bloodPressure:"120/80", pulse:75, heartbeat:78, temperature:"36.6 °C", doctorNote:"Normal checkup. Maintain exercise and balanced diet.", prescription:[{name:"Vitamin D3 60k IU", dose:"Once", note:"After breakfast"},{name:"Multivitamin Syrup", dose:"5ml twice daily", note:"After meals"}] },
+      { id:102, date:"2025-09-05", event:"Mild Fever", bloodPressure:"130/85", pulse:82, heartbeat:85, temperature:"37.2 °C", doctorNote:"Mild fever, advised rest and hydration. Monitor BP.", prescription:[{name:"Paracetamol 500mg", dose:"1 tablet if fever > 100°F", note:"As needed"},{name:"Oral Rehydration Solution", dose:"200ml", note:"6-hourly"}] }
+    ];
+
+    const tableContainer = document.getElementById('tableContainer');
+    const patientNameEl = document.getElementById('patientName');
+    const patientMetaEl = document.getElementById('patientMeta');
+    const searchEl = document.getElementById('search');
+    const backdrop = document.getElementById('backdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModal = document.getElementById('closeModal');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    patientNameEl.textContent = `Patient: ${patient.name}`;
+    patientMetaEl.textContent = reports.length ? `${reports.length} report(s) found` : `No records found`;
+
+    function isAlert(r){ return (r.pulse>150)||(r.heartbeat>150)||(parseInt(r.bloodPressure.split('/')[0])>140); }
+
+    function renderTable(list){
+      if(!list.length){ tableContainer.innerHTML=`<div class="empty">No past reports found for ${patient.name}.</div>`; return;}
+      let html=`<table><thead><tr><th>Date</th><th>Event</th><th>Blood Pressure</th><th>Pulse</th><th>Heartbeat</th><th>Temp</th><th>Status</th></tr></thead><tbody>`;
+      list.forEach((r,i)=>{ html+=`<tr data-index="${i}"><td>${r.date}</td><td>${r.event}</td><td>${r.bloodPressure}</td><td>${r.pulse}</td><td>${r.heartbeat}</td><td>${r.temperature}</td><td><span class="pill ${isAlert(r)?'alert':'ok'}">${isAlert(r)?'ALERT':'OK'}</span></td></tr>`; });
+      html+=`</tbody></table>`; tableContainer.innerHTML=html;
+      tableContainer.querySelectorAll('tbody tr').forEach(row=>row.onclick=()=>openModalFor(list[row.dataset.index]));
+    }
+
+    function openModalFor(r){
+      modalTitle.textContent = `${r.event} — ${r.date}`;
+      let presHtml = r.prescription?.length ? "<ul class='pres-list'>" + r.prescription.map(p=>`<li><strong>${p.name}</strong> — ${p.dose} (${p.note})</li>`).join("") + "</ul>" : "No prescriptions";
+      modalBody.innerHTML = `<p><b>Blood Pressure:</b> ${r.bloodPressure}</p><p><b>Pulse:</b> ${r.pulse}</p><p><b>Heartbeat:</b> ${r.heartbeat}</p><p><b>Temperature:</b> ${r.temperature}</p><p><b>Doctor's Note:</b> ${r.doctorNote}</p><p><b>Prescriptions:</b> ${presHtml}</p>`;
+      backdrop.style.display='flex';
+    }
+    closeModal.onclick=()=>backdrop.style.display='none';
+    backdrop.onclick=e=>{if(e.target===backdrop)backdrop.style.display='none';}
+    refreshBtn.onclick=()=>renderTable(reports);
+
+    renderTable(reports);
+  </script>
+</body>
+</html>

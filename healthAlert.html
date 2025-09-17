@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health Alerts & Notifications</title>
+<style>
+  :root{
+    --blue:#1565C0; --green:#2E7D32; --orange:#FF9800; --red:#D32F2F;
+    --bg:#f0faff; --card:#fff; --radius:12px;
+    font-family: Arial, sans-serif;
+  }
+  body{ margin:0; background:var(--bg); display:flex; justify-content:center; padding:30px;}
+  .container{ max-width:1000px; width:100%; }
+  .card{ background:var(--card); border-radius:var(--radius); padding:20px; margin-bottom:20px; box-shadow:0 6px 18px rgba(0,0,0,0.08);}
+  h1{ color:var(--blue); text-align:center;}
+  .status{ padding:16px; border-radius:12px; text-align:center; font-weight:bold; font-size:18px; margin-top:20px;}
+  .normal{ background:var(--green); color:white;}
+  .abnormal{ background:var(--orange); color:white;}
+  .critical{ background:var(--red); color:white;}
+  .vital{ padding:10px; margin:6px 0; border-radius:8px; color:white; font-weight:bold;}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Health Alerts</h1>
+      <div id="userVitals"></div>
+      <div id="result" class="status">Checking...</div>
+    </div>
+  </div>
+
+<script>
+// 🚑 Example: vitals coming from signup (this will later come dynamically)
+const userData = {
+  heartRate: 110,      // bpm
+  bp: "150/95",        // mmHg
+  oxygen: 92,          // %
+  temp: 38.2           // °C
+};
+
+// Function to analyze vitals
+function analyzeVitals(data){
+  let score = 0;
+  let vitalsDisplay = "";
+
+  // Heart Rate
+  if(data.heartRate < 60 || data.heartRate > 100){
+    score = Math.max(score, data.heartRate > 120 || data.heartRate < 50 ? 2 : 1);
+    vitalsDisplay += `<div class="vital ${score==2?"critical":"abnormal"}">❤️ Heart Rate: ${data.heartRate} bpm</div>`;
+  } else {
+    vitalsDisplay += `<div class="vital normal">❤️ Heart Rate: ${data.heartRate} bpm</div>`;
+  }
+
+  // Blood Pressure
+  const [sys, dia] = data.bp.split('/').map(Number);
+  if(sys < 90 || dia < 60 || sys > 140 || dia > 90){
+    score = Math.max(score, (sys > 160 || dia > 100 || sys < 80 || dia < 50) ? 2 : 1);
+    vitalsDisplay += `<div class="vital ${score==2?"critical":"abnormal"}">💓 Blood Pressure: ${data.bp}</div>`;
+  } else {
+    vitalsDisplay += `<div class="vital normal">💓 Blood Pressure: ${data.bp}</div>`;
+  }
+
+  // Oxygen
+  if(data.oxygen < 95){
+    score = Math.max(score, data.oxygen < 90 ? 2 : 1);
+    vitalsDisplay += `<div class="vital ${score==2?"critical":"abnormal"}">🫁 Oxygen: ${data.oxygen}%</div>`;
+  } else {
+    vitalsDisplay += `<div class="vital normal">🫁 Oxygen: ${data.oxygen}%</div>`;
+  }
+
+  // Temperature
+  if(data.temp < 36 || data.temp > 37.5){
+    score = Math.max(score, data.temp > 39 || data.temp < 35 ? 2 : 1);
+    vitalsDisplay += `<div class="vital ${score==2?"critical":"abnormal"}">🌡 Temperature: ${data.temp} °C</div>`;
+  } else {
+    vitalsDisplay += `<div class="vital normal">🌡 Temperature: ${data.temp} °C</div>`;
+  }
+
+  // Show vitals
+  document.getElementById('userVitals').innerHTML = vitalsDisplay;
+
+  // Overall Status
+  const result = document.getElementById('result');
+  if(score === 0){
+    result.className = "status normal";
+    result.innerText = "✅ Normal - All vitals are in healthy range";
+  }
+  else if(score === 1){
+    result.className = "status abnormal";
+    result.innerText = "⚠️ Abnormal - Some vitals need attention";
+  }
+  else{
+    result.className = "status critical";
+    result.innerText = "🚨 Highly Alert - Seek immediate medical help!";
+  }
+}
+
+// Run automatically on load
+analyzeVitals(userData);
+</script>
+</body>
+</html>

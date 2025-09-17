@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Doctor - Health Vitals</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #e0f7fa, #e3f2fd);
+    }
+
+    h1 {
+      text-align: center;
+      padding: 20px;
+      color: #0d47a1;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .vital-box {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .vital-box:hover {
+      transform: scale(1.05);
+    }
+
+    .vital-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .vital-value {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .status {
+      font-size: 14px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .normal { background: #c8e6c9; color: #256029; }
+    .warning { background: #fff3cd; color: #856404; }
+    .danger { background: #f8d7da; color: #721c24; }
+
+    /* AI Doctor Panel */
+    .ai-doctor {
+      margin: 20px auto;
+      padding: 20px;
+      max-width: 900px;
+      background: #0d47a1;
+      color: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .ai-doctor h2 {
+      margin-bottom: 15px;
+    }
+
+    .ai-suggestion {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🤖 AI Doctor - Health Vitals</h1>
+
+  <div class="dashboard">
+    <div class="vital-box">
+      <div class="vital-title">❤️ Heart Rate</div>
+      <div id="heartRate" class="vital-value">85 bpm</div>
+      <div id="heartRateStatus" class="status normal">Normal</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-title">🩸 Blood Pressure</div>
+      <div id="bp" class="vital-value">120/80</div>
+      <div id="bpStatus" class="status normal">Normal</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-title">🫁 Oxygen (SpO₂)</div>
+      <div id="spo2" class="vital-value">96%</div>
+      <div id="spo2Status" class="status normal">Normal</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-title">🌡️ Temperature</div>
+      <div id="temp" class="vital-value">98.6 °F</div>
+      <div id="tempStatus" class="status normal">Normal</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-title">😮 Respiration Rate</div>
+      <div id="resp" class="vital-value">18/min</div>
+      <div id="respStatus" class="status normal">Normal</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-title">🍬 Blood Glucose</div>
+      <div id="glucose" class="vital-value">100 mg/dL</div>
+      <div id="glucoseStatus" class="status normal">Normal</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-title">⚖️ BMI</div>
+      <div id="bmi" class="vital-value">23</div>
+      <div id="bmiStatus" class="status normal">Normal</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-title">🧬 Cholesterol</div>
+      <div id="cholesterol" class="vital-value">180 mg/dL</div>
+      <div id="cholesterolStatus" class="status normal">Normal</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-title">💧 Hydration</div>
+      <div id="hydration" class="vital-value">60%</div>
+      <div id="hydrationStatus" class="status normal">Normal</div>
+    </div>
+  </div>
+
+  <div class="ai-doctor">
+    <h2>👨‍⚕️ AI Doctor’s Analysis</h2>
+    <div id="aiOutput" class="ai-suggestion">
+      All vitals are within normal range. Keep maintaining a healthy lifestyle! ✅
+    </div>
+  </div>
+
+  <script>
+    // Example vitals (you can connect to real sensors here)
+    const vitals = {
+      heartRate: 135,
+      bp: [160, 100],
+      spo2: 82,
+      temp: 102,
+      resp: 25,
+      glucose: 160,
+      bmi: 28,
+      cholesterol: 250,
+      hydration: 40
+    };
+
+    function analyzeVitals() {
+      let aiMessage = "";
+
+      // Heart Rate
+      if (vitals.heartRate > 120) {
+        document.getElementById("heartRateStatus").className = "status danger";
+        document.getElementById("heartRateStatus").innerText = "High!";
+        aiMessage += "⚠️ Heart rate is very high. Seek medical help.\n";
+      } else {
+        document.getElementById("heartRateStatus").className = "status normal";
+        document.getElementById("heartRateStatus").innerText = "Normal";
+      }
+      document.getElementById("heartRate").innerText = vitals.heartRate + " bpm";
+
+      // Blood Pressure
+      if (vitals.bp[0] > 140 || vitals.bp[1] > 90) {
+        document.getElementById("bpStatus").className = "status warning";
+        document.getElementById("bpStatus").innerText = "High!";
+        aiMessage += "🩸 Blood pressure elevated. Monitor closely.\n";
+      }
+      document.getElementById("bp").innerText = vitals.bp[0] + "/" + vitals.bp[1];
+
+      // Oxygen
+      if (vitals.spo2 < 90) {
+        document.getElementById("spo2Status").className = "status danger";
+        document.getElementById("spo2Status").innerText = "Low!";
+        aiMessage += "🫁 Oxygen saturation critically low.\n";
+      }
+      document.getElementById("spo2").innerText = vitals.spo2 + "%";
+
+      // Temperature
+      if (vitals.temp > 100.4) {
+        document.getElementById("tempStatus").className = "status warning";
+        document.getElementById("tempStatus").innerText = "Fever!";
+        aiMessage += "🌡️ High temperature detected.\n";
+      }
+      document.getElementById("temp").innerText = vitals.temp + " °F";
+
+      // Respiration
+      if (vitals.resp > 20) {
+        document.getElementById("respStatus").className = "status warning";
+        document.getElementById("respStatus").innerText = "Fast!";
+        aiMessage += "😮 Rapid breathing observed.\n";
+      }
+      document.getElementById("resp").innerText = vitals.resp + "/min";
+
+      // Glucose
+      if (vitals.glucose > 140) {
+        document.getElementById("glucoseStatus").className = "status warning";
+        document.getElementById("glucoseStatus").innerText = "High!";
+        aiMessage += "🍬 Blood glucose is high. Watch diet.\n";
+      }
+      document.getElementById("glucose").innerText = vitals.glucose + " mg/dL";
+
+      // BMI
+      if (vitals.bmi > 25) {
+        document.getElementById("bmiStatus").className = "status warning";
+        document.getElementById("bmiStatus").innerText = "Overweight";
+        aiMessage += "⚖️ BMI indicates overweight.\n";
+      }
+      document.getElementById("bmi").innerText = vitals.bmi;
+
+      // Cholesterol
+      if (vitals.cholesterol > 200) {
+        document.getElementById("cholesterolStatus").className = "status warning";
+        document.getElementById("cholesterolStatus").innerText = "High!";
+        aiMessage += "🧬 Cholesterol elevated.\n";
+      }
+      document.getElementById("cholesterol").innerText = vitals.cholesterol + " mg/dL";
+
+      // Hydration
+      if (vitals.hydration < 50) {
+        document.getElementById("hydrationStatus").className = "status warning";
+        document.getElementById("hydrationStatus").innerText = "Low!";
+        aiMessage += "💧 Hydration level is low. Drink more water.\n";
+      }
+      document.getElementById("hydration").innerText = vitals.hydration + "%";
+
+      // AI Output
+      document.getElementById("aiOutput").innerText = aiMessage || "✅ All vitals normal. Stay healthy!";
+    }
+
+    window.onload = analyzeVitals;
+  </script>
+
+</body>
+</html>

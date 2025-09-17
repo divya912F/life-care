@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Life Care - Dashboard</title>
+
+  <!-- ECharts CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+  <style>
+    :root{
+      --blue: #1565C0;
+      --green: #2E7D32;
+      --card-bg: #ffffff;
+      --muted: #586674;
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(10,40,80,0.06);
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body{
+      margin:0;
+      padding:24px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo {
+      width:44px;
+      height:44px;
+      border-radius:10px;
+      background: linear-gradient(135deg, var(--blue), #1e88e5);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+      box-shadow: var(--shadow);
+    }
+    h1{ font-size:20px; margin:0; color:#fff; }
+    .profile { color:#f0f0f0; font-size:14px; }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 220px 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    nav{
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow: var(--shadow);
+      height: calc(100vh - 120px);
+      color:#0d1b2a;
+    }
+    .nav-item{
+      padding:10px;
+      border-radius:10px;
+      cursor:pointer;
+      margin-bottom:8px;
+      color:#0d1b2a;
+    }
+    .nav-item:hover{ background:#f0f7ff; }
+    .nav-item.active{ background:var(--blue); color:white; }
+
+    main{
+      min-height: 600px;
+      background: var(--card-bg);
+      padding:18px;
+      border-radius:12px;
+      box-shadow: var(--shadow);
+      color:#0d1b2a;
+    }
+
+    .welcome-card{
+      background:#f0f7ff;
+      border-radius:12px;
+      padding:16px;
+      margin-bottom:20px;
+    }
+    .welcome-card h2{ margin:0 0 6px 0; color:var(--blue);}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">LC</div>
+    <div>
+      <h1>Life Care</h1>
+      <div class="profile" id="userEmail">Welcome!</div>
+    </div>
+  </div>
+  <div class="profile" id="logoutBtn" style="cursor:pointer;">🚪 Logout</div>
+</header>
+
+<div class="layout">
+  <!-- Sidebar -->
+ <nav>
+  <div class="nav-item active" onclick="window.location.href='home.html'">🏠 Home</div>
+  <div class="nav-item" onclick="window.location.href='vitals.html'">💓 Vitals</div>
+  <div class="nav-item" onclick="window.location.href='healthAlert.html'">⚠ Health Alert</div>
+  <div class="nav-item" onclick="window.location.href='emergency.html'">🚨 Emergency Response</div>
+  <div class="nav-item" onclick="window.location.href='history.html'">📜 Health History</div>
+  <div class="nav-item" onclick="window.location.href='aiAssistant.html'">🤖 AI Assistant</div>
+  <div class="nav-item" onclick="window.location.href='settings.html'">⚙ Settings</div>
+  <div class="nav-item" onclick="window.location.href='healthcaresuggestion.html'">🤞Healthcare Suggestions</div>
+</nav>
+
+
+  <!-- Main content -->
+  <main>
+    <div class="welcome-card" id="welcomeCard">
+      <h2 id="welcomeText">Welcome!</h2>
+      <p id="subText">Your dashboard will show personal details and quick actions.</p>
+    </div>
+
+    <div id="overviewCard">
+      <h2>Patient Overview</h2>
+      <p><strong>Name:</strong> <span id="d_name"></span></p>
+      <p><strong>Age:</strong> <span id="d_age"></span></p>
+      <p><strong>Blood Group:</strong> <span id="d_blood"></span></p>
+      <p><strong>Gender:</strong> <span id="d_gender"></span></p>
+      <p><strong>Language:</strong> <span id="d_lang"></span></p>
+      <p><strong>Address:</strong> <span id="d_address"></span></p>
+      <p><strong>Contact:</strong> <span id="d_contact"></span></p>
+      <p><strong>SOS Contact:</strong> <span id="d_sos"></span></p>
+      <p><strong>Email:</strong> <span id="d_email"></span></p>
+    </div>
+  </main>
+</div>
+
+<script>
+  const STORAGE_KEY = 'lc_user';
+  const stored = localStorage.getItem(STORAGE_KEY);
+
+  if(!stored){
+    window.location.href='index.html';
+  } else {
+    const user = JSON.parse(stored);
+    const safe = v=>v||'';
+    document.getElementById('welcomeText').innerText = `Welcome, ${safe(user.name)}!`;
+    document.getElementById('subText').innerText = `Logged in as ${safe(user.email)}`;
+    document.getElementById('userEmail').innerText = safe(user.email);
+    document.getElementById('d_name').innerText = safe(user.name);
+    document.getElementById('d_age').innerText = safe(user.age);
+    document.getElementById('d_blood').innerText = safe(user.bloodGroup);
+    document.getElementById('d_gender').innerText = safe(user.gender);
+    document.getElementById('d_lang').innerText = safe(user.language);
+    document.getElementById('d_address').innerText = safe(user.address);
+    document.getElementById('d_contact').innerText = safe(user.contact);
+    document.getElementById('d_sos').innerText = safe(user.sosContact);
+    document.getElementById('d_email').innerText = safe(user.email);
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', ()=>{
+    localStorage.removeItem(STORAGE_KEY);
+    window.location.href='index.html';
+  });
+
+  function goTo(section){
+    alert(section + " section will be implemented soon.");
+  }
+</script>
+
+</body>
+</html>
+
